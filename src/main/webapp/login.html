@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>水库管理系统登录</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<main class="login-box">
+    <h1>水库管理系统</h1>
+    <p id="error" class="error">登录失败，请重试</p>
+    <form action="LoginServlet" method="post">
+        <label for="username">用户名</label>
+        <input id="username" name="username" required>
+
+        <label for="password">密码</label>
+        <input id="password" name="password" type="password" required>
+
+        <p>
+            <button type="submit">登录</button>
+        </p>
+    </form>
+</main>
+<script>
+    if (new URLSearchParams(location.search).get("error")) {
+        document.getElementById("error").style.display = "block";
+    }
+</script>
+</body>
+</html>

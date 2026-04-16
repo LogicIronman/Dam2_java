@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>水库列表</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<main class="page">
+    <div class="toolbar">
+        <h1 id="welcome">欢迎回来</h1>
+        <div>
+            <a class="button" href="addDam.html">新建水库</a>
+            <a class="button secondary" href="LogoutServlet">登出系统</a>
+        </div>
+    </div>
+
+    <div class="search">
+        <input id="name" placeholder="按水库名称查询">
+        <input id="river" placeholder="按所属河流查询">
+        <button type="button" onclick="loadDams()">查询</button>
+        <button type="button" class="secondary" onclick="resetSearch()">重置</button>
+    </div>
+
+    <table>
+        <thead>
+        <tr>
+            <th>水库名</th>
+            <th>所属河流</th>
+            <th>建成时间</th>
+            <th>库容（亿立方米）</th>
+            <th>操作</th>
+        </tr>
+        </thead>
+        <tbody id="damBody"></tbody>
+    </table>
+</main>
+
+<script>
+    function loadDams() {
+        const params = new URLSearchParams();
+        params.set("name", document.getElementById("name").value);
+        params.set("river", document.getElementById("river").value);
+
+        fetch("GetUDamListServlet?" + params.toString())
+            .then(response => response.json())
+            .then(data => {
+                const userName = data.userName || "";
+                document.getElementById("welcome").innerText = "欢迎回来，用户" + userName;
+                const tbody = document.getElementById("damBody");
+                tbody.innerHTML = "";
+                data.dams.forEach(dam => {
+                    const tr = document.createElement("tr");
+                    tr.innerHTML =
+                        "<td>" + escapeHtml(dam.name) + "</td>" +
+                        "<td>" + escapeHtml(dam.river) + "</td>" +
+                        "<td>" + escapeHtml(dam.completeDate) + "</td>" +
+                        "<td>" + dam.capacity + "</td>" +
+                        "<td class='actions'>" +
+                        "<a class='button' href='updateDam.html?id=" + dam.id + "'>修改</a>" +
+                        "<a class='button danger' href='DeleteDamByIdServlet?id=" + dam.id + "' onclick='return confirm(\"确定删除该水库记录吗？\")'>删除</a>" +
+                        "</td>";
+                    tbody.appendChild(tr);
+                });
+            });
+    }
+
+    function resetSearch() {
+        document.getElementById("name").value = "";
+        document.getElementById("river").value = "";
+        loadDams();
+    }
+
+    function escapeHtml(value) {
+        return String(value == null ? "" : value)
+            .replaceAll("&", "&amp;")
+            .replaceAll("<", "&lt;")
+            .replaceAll(">", "&gt;")
+            .replaceAll("\"", "&quot;")
+            .replaceAll("'", "&#039;");
+    }
+
+    loadDams();
+</script>
+</body>
+</html>
